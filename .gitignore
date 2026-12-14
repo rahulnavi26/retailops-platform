@@ -21,3 +21,7 @@ dist/
 kubeconfig
 backups/
 *.dump
+
+# Editor swap files
+*.swp
+*.swo

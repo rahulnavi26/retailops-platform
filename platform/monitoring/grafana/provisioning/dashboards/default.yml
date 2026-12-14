@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: RetailOps
+    orgId: 1
+    folder: RetailOps
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

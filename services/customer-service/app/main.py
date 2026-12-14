@@ -1,9 +1,8 @@
-
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi import Depends, FastAPI, HTTPException, status
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -11,13 +10,15 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .models import Customer as CustomerModel
 
-
 # Create FastAPI application
 app = FastAPI(
     title="RetailOps Customer Service",
     description="API for managing retail customers",
     version="1.0.0",
 )
+
+# Expose Prometheus metrics at /metrics.
+Instrumentator().instrument(app).expose(app, include_in_schema=False)
 
 
 # Customer input schema
@@ -40,9 +41,7 @@ class CustomerResponse(BaseModel):
 # Home endpoint
 @app.get("/")
 def home():
-    return {
-        "message": "Welcome to RetailOps Customer Service"
-    }
+    return {"message": "Welcome to RetailOps Customer Service"}
 
 
 # Application health check
@@ -90,9 +89,7 @@ def create_customer(
 
     # Check whether the email already exists
     existing_customer = db.scalar(
-        select(CustomerModel).where(
-            CustomerModel.email == email
-        )
+        select(CustomerModel).where(CustomerModel.email == email)
     )
 
     if existing_customer:
@@ -134,9 +131,7 @@ def create_customer(
 )
 def get_customers(db: Session = Depends(get_db)):
 
-    statement = select(CustomerModel).order_by(
-        CustomerModel.created_at.desc()
-    )
+    statement = select(CustomerModel).order_by(CustomerModel.created_at.desc())
 
     customers = db.scalars(statement).all()
 

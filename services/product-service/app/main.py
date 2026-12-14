@@ -1,21 +1,17 @@
-
-from uuid import uuid4
-from decimal import Decimal
 from datetime import datetime
+from decimal import Decimal
+from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi import Depends, FastAPI, HTTPException, status
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, ConfigDict, Field
-
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .database import get_db
-from .models import (
-    Product as ProductModel,
-    StockReservation as StockReservationModel,
-)
-
+from .models import Product as ProductModel
+from .models import StockReservation as StockReservationModel
 
 # =========================================================
 # 1. FASTAPI APPLICATION
@@ -27,10 +23,14 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# Expose Prometheus metrics at /metrics.
+Instrumentator().instrument(app).expose(app, include_in_schema=False)
+
 
 # =========================================================
 # 2. PYDANTIC SCHEMAS
 # =========================================================
+
 
 # Request schema for creating a product
 class ProductCreate(BaseModel):
@@ -83,11 +83,10 @@ class ReservationResponse(BaseModel):
 # 3. HOME AND HEALTH ENDPOINTS
 # =========================================================
 
+
 @app.get("/")
 def home():
-    return {
-        "message": "Welcome to RetailOps Product Service"
-    }
+    return {"message": "Welcome to RetailOps Product Service"}
 
 
 @app.get("/health/live")
@@ -118,6 +117,7 @@ def readiness_check(db: Session = Depends(get_db)):
 # 4. PRODUCT CREATION API
 # =========================================================
 
+
 @app.post(
     "/api/v1/products",
     response_model=ProductResponse,
@@ -138,9 +138,7 @@ def create_product(
         )
 
     # Check whether SKU already exists
-    existing_product = db.scalar(
-        select(ProductModel).where(ProductModel.sku == sku)
-    )
+    existing_product = db.scalar(select(ProductModel).where(ProductModel.sku == sku))
 
     if existing_product:
         raise HTTPException(
@@ -186,15 +184,14 @@ def create_product(
 # 5. GET ALL PRODUCTS API
 # =========================================================
 
+
 @app.get(
     "/api/v1/products",
     response_model=list[ProductResponse],
 )
 def get_products(db: Session = Depends(get_db)):
 
-    statement = select(ProductModel).order_by(
-        ProductModel.created_at.desc()
-    )
+    statement = select(ProductModel).order_by(ProductModel.created_at.desc())
 
     products = db.scalars(statement).all()
 
@@ -204,6 +201,7 @@ def get_products(db: Session = Depends(get_db)):
 # =========================================================
 # 6. GET PRODUCT BY ID API
 # =========================================================
+
 
 @app.get(
     "/api/v1/products/{product_id}",
@@ -228,6 +226,7 @@ def get_product(
 # =========================================================
 # 7. RESERVE STOCK API
 # =========================================================
+
 
 @app.post(
     "/api/v1/products/reservations",
@@ -259,13 +258,11 @@ def reserve_stock(
     reservations = []
 
     try:
-
         # Lock products in a consistent order
         for item in sorted(
             request.items,
             key=lambda x: x.product_id,
         ):
-
             # Retrieve and lock product row
             product = db.scalar(
                 select(ProductModel)
@@ -294,9 +291,7 @@ def reserve_stock(
                 )
 
             # Calculate available stock
-            available = (
-                product.stock_on_hand - product.reserved_quantity
-            )
+            available = product.stock_on_hand - product.reserved_quantity
 
             # Validate stock availability
             if available < item.quantity:
@@ -351,6 +346,7 @@ def reserve_stock(
 # 8. CONFIRM RESERVATION API
 # =========================================================
 
+
 @app.post(
     "/api/v1/products/reservations/{order_id}/confirm",
     response_model=list[ReservationResponse],
@@ -383,9 +379,7 @@ def confirm_reservation(
         )
 
     try:
-
         for reservation in reservations:
-
             # Prevent repeated stock deduction
             if reservation.status == "CONFIRMED":
                 continue
@@ -450,6 +444,7 @@ def confirm_reservation(
 # 9. RELEASE RESERVATION API
 # =========================================================
 
+
 @app.post(
     "/api/v1/products/reservations/{order_id}/release",
     response_model=list[ReservationResponse],
@@ -482,9 +477,7 @@ def release_reservation(
         )
 
     try:
-
         for reservation in reservations:
-
             # Prevent repeated stock release
             if reservation.status == "RELEASED":
                 continue

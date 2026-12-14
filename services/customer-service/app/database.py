@@ -1,11 +1,9 @@
-
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-
 
 # Find and load the Customer Service .env file
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"

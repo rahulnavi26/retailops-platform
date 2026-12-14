@@ -1,0 +1,15 @@
+vulnerabilities:
+  - id: CVE-2025-47273
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    statement: "pip vendors only pkg_resources from setuptools 70.3.0; vulnerable modules are not present."
+
+  - id: CVE-2026-59890
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    statement: "False positive from pip bundled SBOM; vulnerable setuptools modules are not vendored."
+
+  - id: GHSA-xmj3-9gf7-h52w
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    statement: "False positive from pip bundled SBOM; vulnerable setuptools wheel module is not vendored."

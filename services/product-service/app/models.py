@@ -1,18 +1,16 @@
-
 from datetime import datetime
 
 from sqlalchemy import (
-    String,
-    Integer,
-    Numeric,
+    CheckConstraint,
     DateTime,
     ForeignKey,
+    Integer,
+    Numeric,
+    String,
     UniqueConstraint,
-    CheckConstraint,
     func,
     text,
 )
-
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -20,7 +18,6 @@ from .database import Base
 
 # Product database table
 class Product(Base):
-
     __tablename__ = "products"
 
     __table_args__ = (
@@ -82,7 +79,6 @@ class Product(Base):
 
 # Stock reservation database table
 class StockReservation(Base):
-
     __tablename__ = "stock_reservations"
 
     __table_args__ = (
