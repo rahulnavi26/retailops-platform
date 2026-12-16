@@ -75,15 +75,15 @@ pipeline {
         }
 
         stage('Unit Tests') {
-            steps {
-                sh '''
-                    set -eu
+    steps {
+        sh '''
+            set -eu
 
-                    PYTHON="$WORKSPACE/.venv-ci/bin/python" \
-                        ./scripts/test-all.sh
-                '''
-            }
-        }
+            PYTHON="$WORKSPACE/.venv-ci/bin/python" \
+                bash ./scripts/test-all.sh
+        '''
+    }
+}
 
         stage('Source Security') {
             steps {
