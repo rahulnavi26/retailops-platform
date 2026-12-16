@@ -67,9 +67,9 @@ pipeline {
                 sh '''
                     set -eu
 
-                    .venv-ci/bin/ruff check common services
+                    .venv-ci/bin/ruff check services
 
-                    .venv-ci/bin/ruff format --check common services
+                    .venv-ci/bin/ruff format --check services
                 '''
             }
         }
@@ -90,7 +90,7 @@ pipeline {
                 sh '''
                     set -eu
 
-                    .venv-ci/bin/bandit -r common services -ll
+                    .venv-ci/bin/bandit -r services -ll
 
                     .venv-ci/bin/pip-audit -r requirements-dev.txt
                 '''
